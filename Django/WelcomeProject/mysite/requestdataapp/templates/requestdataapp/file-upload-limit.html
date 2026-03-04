@@ -1,0 +1,23 @@
+{% extends 'requestdataapp/base.html' %}
+
+{% block title %}
+    File upload with limit 0.1 MB
+{% endblock %}
+
+{% block body %}
+    <h1>Upload file</h1>
+    {% if error_message %}
+        <div style="color:red;"> {{ error_message }}</div>
+    {% endif %}
+
+    {% if success_message %}
+        <div style="color:green;"> {{ success_message }}</div>
+    {% endif %}
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <p>
+            <input type="file" name="myfile">
+        </p>
+        <button type="submit">Upload</button>
+    </form>
+{% endblock %}
