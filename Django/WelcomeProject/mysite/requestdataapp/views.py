@@ -1,6 +1,8 @@
 from django.core.files.storage import FileSystemStorage
-from django.http import HttpRequest, HttpResponse
-from django.shortcuts import render
+from django.http import HttpRequest, HttpResponse, HttpResponseRedirect
+from django.shortcuts import render, redirect
+
+from .forms import UserBioForm, UploadFileForm
 
 
 def process_get_view(request: HttpRequest) -> HttpResponse:
@@ -15,15 +17,32 @@ def process_get_view(request: HttpRequest) -> HttpResponse:
     return render(request, "requestdataapp/request-query-params.html", context=context)
 
 def user_form(request: HttpRequest)-> HttpResponse:
-    return render(request, "requestdataapp/user-bio-form.html")
+    if request.method == "POST":
+        form = UserBioForm(request.POST)
+        form = UserBioForm()
+    else:
+        form = UserBioForm()
+    context = {
+        "form": form,
+    }
+    return render(request, "requestdataapp/user-bio-form.html", context=context)
 
 def handle_file_upload(request: HttpRequest)-> HttpResponse:
-    if request.method == "POST" and request.FILES.get("myfile"):
-        myfile = request.FILES["myfile"]
-        fs = FileSystemStorage()
-        filename = fs.save(myfile.name, myfile)
-        print("Saved file", filename)
-    return render(request, "requestdataapp/file-upload.html")
+
+    if request.method == "POST":
+        form = UploadFileForm(request.POST, request.FILES)
+        if form.is_valid():
+            # myfile = request.FILES["myfile"]
+            myfile = form.cleaned_data["file"]
+            fs = FileSystemStorage()
+            filename = fs.save(myfile.name, myfile)
+            print("Saved file", filename)
+    else:
+        form=UploadFileForm
+    context = {
+        "form": form
+    }
+    return render(request, "requestdataapp/file-upload.html", context=context)
 
 def handle_file_upload_limit(request: HttpRequest)-> HttpResponse:
     success_message = None
