@@ -36,15 +36,16 @@ def set_useragent_on_request_middleware(get_response):
 #         print("got", self.exceptions_count, "exceptions so far")
 
 def throttling_middleware(get_response):
-    ip_dict = {}
-    def middleware(request:HttpRequest):
-        timestamp = time.time()
-        print("Таймстемп запроса", timestamp)
-        ip = request.META['REMOTE_ADDR']
-        if ip in ip_dict:
-            if timestamp - ip_dict[ip] < 5:
-                return HttpResponse("Прошло менее 5 сек с последнего запроса, подождите", status=429)
-        ip_dict[ip] = timestamp
-        response = get_response(request)
-        return response
-    return middleware
+    # ip_dict = {}
+    # def middleware(request:HttpRequest):
+    #     timestamp = time.time()
+    #     print("Таймстемп запроса", timestamp)
+    #     ip = request.META['REMOTE_ADDR']
+    #     if ip in ip_dict:
+    #         if timestamp - ip_dict[ip] < 5:
+    #             return HttpResponse("Прошло менее 5 сек с последнего запроса, подождите", status=429)
+    #     ip_dict[ip] = timestamp
+    #     response = get_response(request)
+    #     return response
+    # return middleware
+    return get_response
